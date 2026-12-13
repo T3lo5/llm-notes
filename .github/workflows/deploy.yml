@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Refresh study bundle
+        run: python3 scripts/refresh_study.py
+
       - name: Build Quartz
         run: npx quartz build
 

@@ -75,7 +75,8 @@ fonte da verdade é o vault, não este site.
 
 ## Praticar
 
-- [Banco de questões](/questoes) — 76 questões com nível de dificuldade e tema de origem.
+- [Banco de questões](/questoes) — 95 questões com nível de dificuldade e tema.
+- [Hub de estudo](/static/study/) — timer, revisão espaçada, modo erradas/devidas, recall ativo e pontos fracos.
 - [Guias](/guias) — os temas em prosa, do enquadramento à mecânica.
 - [Labs](/labs) — código executável sobre tokens, embeddings, atenção e sampling.
 - [Pesquisas](/pesquisas) — o que cada paper realmente mudou, e o que é só otimização de constante.

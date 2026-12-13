@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>LLM Study</title>
+  <meta name="theme-color" content="#1a1c22"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" href="icon.svg"/>
+  <style>
+    :root{--bg:#1a1c22;--panel:#23262f;--panel2:#2a2e38;--text:#eceae6;--muted:#a6a39d;--line:#3a3f4a;--ok:#7fb069;--bad:#d46a6a;--warn:#e0b15a;--accent:#8ab4d6;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans)}
+    .wrap{max-width:1200px;margin:0 auto;padding:20px}
+    h1{margin:0;font-size:28px} h2{margin:0 0 10px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+    .sub{color:var(--muted);margin:4px 0 0} .muted{color:var(--muted)} .small{font-size:12px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:84px}
+    .stat .n{font-size:22px;font-weight:700} .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#2f3440;border:1px solid #444;color:var(--muted);font-size:12px}
+    .pill.ok{color:var(--ok);border-color:#3f5a3a} .pill.bad{color:var(--bad);border-color:#6a3a3a} .pill.warn{color:var(--warn);border-color:#6a5a2a}
+    .qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .qtext{font-size:18px;line-height:1.6;white-space:pre-wrap;margin:10px 0 14px}
+    .answer{white-space:pre-wrap;background:#1f222a;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;display:none}
+    .answer.show{display:block}
+    .label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+    select,input[type=number],input[type=text],textarea{width:100%;background:#1b1e25;color:var(--text);border:1px solid #444;border-radius:6px;padding:8px 10px;font:inherit}
+    textarea{min-height:110px;resize:vertical}
+    button{background:#2f3a46;color:var(--text);border:1px solid #4a5563;border-radius:7px;padding:9px 14px;font:inherit;cursor:pointer}
+    button:hover{background:#384555} button.primary{background:#36506a;border-color:#4f7294} button.good{background:#2f4a35;border-color:#4f7a59}
+    button.bad{background:#4a2f32;border-color:#7a4f55} button.ghost{background:transparent} button.danger{background:transparent;border-color:#6a3a3a;color:#d48a8a}
+    button:disabled{opacity:.5;cursor:default}
+    .progress{height:8px;background:#2a2d35;border-radius:999px;overflow:hidden;margin-top:10px}
+    .progress>div{height:100%;background:var(--accent);width:0%}
+    .sep{height:1px;background:var(--line);margin:14px 0}
+    .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+    .kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid #444;border-bottom-width:2px;border-radius:4px;color:var(--muted)}
+    .hidden{display:none}
+    ul.clean{margin:6px 0 0 18px;padding:0} ul.clean li{margin:4px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>LLM Study</h1>
+        <p class="sub">Active recall + repetição espaçada. Offline-first, backend sob demanda.</p>
+      </div>
+      <div class="row small muted">
+        <span id="netBadge" class="pill ok">offline-first</span>
+        <span id="syncBadge" class="pill">sync: 0</span>
+        <span><span class="kbd">Espaço</span> revelar</span>
+        <span><span class="kbd">1</span> acertei</span>
+        <span><span class="kbd">2</span> errei</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Sessão</h2>
+        <label class="label">Modo</label>
+        <select id="mode">
+          <option value="aleatorio">Aleatório</option>
+          <option value="intercalado" selected>Intercalado (mix temas)</option>
+          <option value="sequencial">Sequencial</option>
+          <option value="erros">Rever erros</option>
+          <option value="due">Vencidas (SRS)</option>
+          <option value="exam">Simulado (sem feedback)</option>
+        </select>
+        <label class="label">Tema</label>
+        <select id="tema"><option value="">Todos</option></select>
+        <label class="label">Dificuldade</label>
+        <select id="nivel"><option value="">Todas</option><option>iniciante</option><option>intermediario</option><option>avancado</option></select>
+        <label class="label">Tipo</label>
+        <select id="tipo"><option value="">Todos</option><option value="conceitual">Conceitual</option><option value="pratica">Prática</option><option value="cenario">Cenário</option><option value="debug">Debug</option></select>
+        <label class="label">Quantidade</label>
+        <input id="limit" type="number" min="1" max="50" value="10"/>
+        <div class="row" style="margin-top:10px">
+          <label class="small muted"><input type="checkbox" id="onlyUnseen"/> só não vistas</label>
+          <label class="small muted"><input type="checkbox" id="onlyDue"/> só vencidas</label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="btnStart">Iniciar sessão</button>
+          <button class="ghost" id="btnPlan">Plano do dia</button>
+          <button class="ghost" id="btnQuick10">10 rápidas</button>
+        </div>
+
+        <div class="sep"></div>
+        <h2>Banco & backup</h2>
+        <div class="row">
+          <button id="btnExport">Exportar backup</button>
+          <button id="btnReset" class="danger">Zerar progresso</button>
+        </div>
+        <button id="btnSyncNow" class="ghost" style="margin-top:8px;width:100%">Sincronizar agora</button>
+        <div class="small muted" id="setupMsg" style="margin-top:8px"></div>
+
+        <div class="sep"></div>
+        <h2>Backend (sob demanda)</h2>
+        <p class="small muted" style="margin:0 0 8px">Vazio = 100% offline (banco local). Preencha para sincronizar com seu servidor (PC na rede ou Railway).</p>
+        <label class="label">URL do backend</label>
+        <input id="apiBase" type="text" placeholder="http://192.168.1.16:8770 ou https://seu-app.up.railway.app"/>
+        <label class="label">Token (se o backend exigir)</label>
+        <input id="apiToken" type="text" placeholder="STUDY_TOKEN"/>
+        <div class="row" style="margin-top:8px">
+          <button class="ghost" id="btnSaveCfg">Salvar</button>
+          <button class="ghost" id="btnTestConn">Testar</button>
+          <button class="ghost" id="btnDownloadBank">Baixar banco</button>
+        </div>
+        <div class="small muted" id="cfgMsg" style="margin-top:8px"></div>
+
+        <div class="sep"></div>
+        <h2>Leeches (erra muito)</h2>
+        <div id="leechList" class="small muted">Carregando…</div>
+
+        <div class="sep"></div>
+        <h2>Pontos fracos</h2>
+        <div id="weakList" class="small muted">Carregando…</div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Progresso</h2>
+          <div class="row" id="statsRow"></div>
+          <div class="row" style="margin-top:10px" id="statsRow2"></div>
+          <div class="sep"></div>
+          <div id="calibration" class="small muted"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px" id="cardQuestion">
+          <div class="qmeta">
+            <span class="pill" id="qCount">0/0</span>
+            <span class="pill" id="qTema">tema</span>
+            <span class="pill" id="qNivel">nivel</span>
+            <span class="pill" id="qTipo">tipo</span>
+            <span class="pill" id="qBox">box</span>
+          </div>
+          <div class="qtext" id="qText">Monte uma sessão e clique em “Iniciar sessão”. Responda em voz alta antes de revelar.</div>
+          <div id="answerBlock" class="answer">
+            <div class="muted small" style="margin-bottom:8px">Resposta modelo / pontos-chave</div>
+            <div id="qAnswer"></div>
+            <div class="sep"></div>
+            <div class="muted small" style="margin-bottom:6px">Autoavaliação honesta</div>
+            <label class="label">Confiança (1 = chute, 5 = certeza)</label>
+            <select id="confidence">
+              <option value="">não informar</option>
+              <option value="1">1 - chute</option>
+              <option value="2">2 - baixa</option>
+              <option value="3">3 - média</option>
+              <option value="4">4 - alta</option>
+              <option value="5">5 - certeza</option>
+            </select>
+            <label class="label">Por que errou? (se errou)</label>
+            <select id="reason">
+              <option value="">—</option>
+              <option value="nao_lembrava">não lembrava</option>
+              <option value="confundi">confundi conceitos</option>
+              <option value="nao_entendi">não entendi a pergunta</option>
+              <option value="desatencao">desatenção</option>
+              <option value="achava_que_sabia">achava que sabia (ilusão)</option>
+            </select>
+            <label class="label">Seu recall (opcional, prova cega)</label>
+            <textarea id="userAnswer" placeholder="O que você lembrou, com suas palavras…"></textarea>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="primary" id="btnReveal">Revelar resposta</button>
+            <button class="good" id="btnRight" disabled>Acertei (1)</button>
+            <button class="bad" id="btnWrong" disabled>Errei (2)</button>
+            <button class="ghost" id="btnSkip">Pular</button>
+          </div>
+          <div class="progress"><div id="progBar"></div></div>
+          <div class="small muted" id="progressText" style="margin-top:6px">0 de 0</div>
+        </div>
+
+        <div class="card hidden" style="margin-top:14px" id="cardDone">
+          <h2>Sessão concluída</h2>
+          <div id="doneText" class="qtext" style="font-size:16px"></div>
+          <div class="row">
+            <button class="primary" id="btnAgain">Repetir sessão</button>
+            <button class="ghost" id="btnMissed">Rever erradas (sessão)</button>
+          </div>
+          <div id="examReport" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>

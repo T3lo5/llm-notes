@@ -12,6 +12,8 @@ tipo: "pagina"
 Questões extraídas do banco de questões do vault. Responda antes de revelar — o
 interesse está no esforço, não na resposta.
 
+> 💡 Prefere um modo mais interativo (timer, SRS, revisão de erros, recall ativo)? Abra o [Hub de estudo](/static/study/).
+
 <div id="quiz-app">
   <p class="quiz-carregando">Carregando questões…</p>
 </div>
